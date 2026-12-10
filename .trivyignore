@@ -1,0 +1,13 @@
+# .trivyignore
+# Format attendu : ID de CVE avec justification obligatoire
+
+# CVE-2026-97687 / CVE-2026-97688 / CVE-2026-97689 : urllib3, corrigees uniquement en 2.8.0.
+# Justification AppSec : la montee a urllib3 2.8.0 est temporairement bloquee par une
+# contrainte de compatibilite d'une dependance transitive. Les fonctions vulnerables
+# ne sont atteintes que par des endpoints de diagnostic internes, sans exposition
+# directe a Internet (Reachability nulle). Exception a lever des la montee en 2.8.0.
+# Date d'expiration de l'exception : 2026-12-31
+# Revue par : Security Champion ESIEA
+CVE-2026-97687
+CVE-2026-97688
+CVE-2026-97689
