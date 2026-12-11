@@ -28,6 +28,9 @@ COPY --from=builder /usr/local/lib /usr/local/lib
 
 Ces répertoires ne contiennent **que Python** (aucun shell, ni `curl`/`wget`/`gcc`) : la propriété *distroless* est préservée. On retire en complément l'outillage de build (`pip`/`setuptools`/`wheel`) et les `site-packages` de base (qui embarquent des copies vendorisées de `urllib3`/`msgpack` et `setuptools`), **inutiles à l'exécution**, pour réduire la surface d'attaque.
 
+### Note technique — `limit-severities-for-sarif` (piège trivy-action)
+En mode `format: sarif`, `aquasecurity/trivy-action` **ignore l'entrée `severity`** et scanne *toutes* les sévérités pour produire un rapport SARIF complet. Couplé à `exit-code: "1"` + `ignore-unfixed: true`, le *quality gate* se déclenche alors aussi sur des CVE **MEDIUM/LOW corrigeables** — alors qu'on ne veut bloquer que sur `HIGH,CRITICAL`. Symptôme observé : SARIF = 0 HIGH/CRITICAL (gate censée passer) mais job ❌ à cause de 3 MEDIUM + 1 LOW corrigeables. Correctif : ajouter `limit-severities-for-sarif: true` pour que le scan (et donc l'`exit-code`) respecte le filtre `HIGH,CRITICAL`.
+
 ---
 
 ## 2. Tableau comparatif AVANT / APRÈS

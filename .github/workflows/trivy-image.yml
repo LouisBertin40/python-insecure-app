@@ -30,6 +30,10 @@ jobs:
           format: "sarif"
           output: "trivy-image-results.sarif"
           severity: "HIGH,CRITICAL"
+          # Sans cette option, le mode SARIF scanne TOUTES les sévérités et le
+          # exit-code se déclenche aussi sur MEDIUM/LOW. On force le filtre
+          # HIGH,CRITICAL pour que la quality gate ne bloque que sur ces niveaux.
+          limit-severities-for-sarif: true
           exit-code: "1" # Quality Gate bloquante si une faille HIGH/CRITICAL corrigeable est présente
           ignore-unfixed: true
 
