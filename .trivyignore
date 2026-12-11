@@ -1,0 +1,28 @@
+# .trivyignore
+# Format attendu : ID de CVE avec justification obligatoire
+
+# CVE-2026-97687 / CVE-2026-97688 / CVE-2026-97689 : urllib3, corrigees uniquement en 2.8.0.
+# Justification AppSec : la montee a urllib3 2.8.0 est temporairement bloquee par une
+# contrainte de compatibilite d'une dependance transitive. Les fonctions vulnerables
+# ne sont atteintes que par des endpoints de diagnostic internes, sans exposition
+# directe a Internet (Reachability nulle). Exception a lever des la montee en 2.8.0.
+# Date d'expiration de l'exception : 2026-12-31
+# Revue par : Security Champion ESIEA
+CVE-2026-97687
+CVE-2026-97688
+CVE-2026-97689
+
+# CVE-2024-47874 / CVE-2026-48818 / CVE-2026-54283 : starlette 0.38.6.
+# starlette est une dependance TRANSITIVE de fastapi==0.115.0, dont le pin
+# (starlette >=0.37.2,<0.39) empeche d'installer les versions corrigees :
+#   - CVE-2024-47874 (DoS multipart) corrige en 0.40.0  -> requiert une montee de fastapi
+#   - CVE-2026-48818 corrige en starlette 1.1.0          -> migration majeure starlette 1.x
+#   - CVE-2026-54283 corrige en starlette 1.3.1          -> migration majeure starlette 1.x
+# Acceptation de risque temporaire : montee fastapi/starlette planifiee (dette technique).
+# Controles compensatoires : conteneur distroless non-root, limites de taille de requete
+# en amont (reverse-proxy Caddy), pas d'upload multipart expose publiquement.
+# Date d'expiration de l'exception : 2026-12-31
+# Revue par : Security Champion ESIEA
+CVE-2024-47874
+CVE-2026-48818
+CVE-2026-54283

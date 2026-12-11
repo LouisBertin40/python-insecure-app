@@ -1,0 +1,85 @@
+name: DevSecOps - Trivy Container Image Scan
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  security-events: write # Permet de publier les alertes SARIF dans l'onglet Security de GitHub
+
+jobs:
+  docker-build-and-scan:
+    name: Build & Scan Docker Image (Trivy)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build -f Dockerfile.hardened -t python-insecure-app:${{ github.sha }} .
+
+      # 1) Rapport SARIF complet -> onglet Security de GitHub (ne bloque pas)
+      - name: Run Trivy (SARIF report for GitHub Security)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: "python-insecure-app:${{ github.sha }}"
+          format: "sarif"
+          output: "trivy-image-results.sarif"
+          ignore-unfixed: true
+          exit-code: "0" # L'upload Security ne doit jamais faire échouer le job
+
+      - name: Upload Trivy Image SARIF report to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: "trivy-image-results.sarif"
+
+      # 2) Rapport lisible (table) -> fichier, affiché ensuite dans le résumé du job
+      - name: Run Trivy (human-readable table report)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: "python-insecure-app:${{ github.sha }}"
+          format: "table"
+          output: "trivy-report.txt"
+          ignore-unfixed: true
+          exit-code: "0" # Rapport informatif complet, ne bloque pas
+
+      # 3) Quality Gate bloquante : échoue s'il reste une CVE HIGH/CRITICAL corrigeable
+      - name: Trivy Quality Gate (fail on fixable HIGH/CRITICAL)
+        id: gate
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: "python-insecure-app:${{ github.sha }}"
+          format: "table"
+          severity: "HIGH,CRITICAL"
+          ignore-unfixed: true
+          exit-code: "1"
+
+      # 4) Publication du rapport dans l'onglet "Summary" du run (toujours exécuté)
+      - name: Publish Trivy report to job summary
+        if: always()
+        run: |
+          if [ "${{ steps.gate.outcome }}" = "success" ]; then
+            echo "## :white_check_mark: Quality Gate Trivy Image : aucune vulnérabilité HIGH/CRITICAL corrigeable" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## :x: Quality Gate Trivy Image : vulnérabilités HIGH/CRITICAL corrigeables" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat trivy-report.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Trivy Image Report Artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trivy-image-results
+          path: |
+            trivy-image-results.sarif
+            trivy-report.txt
+          retention-days: 14
