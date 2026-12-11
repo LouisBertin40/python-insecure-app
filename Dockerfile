@@ -1,4 +1,5 @@
 # syntax=docker/dockerfile:1
+# checkov:skip=CKV_DOCKER_2:Healthcheck géré nativement par les probes HTTP (liveness/readiness) de Kubernetes / Cloud Run
 
 FROM python:3.13-slim-trixie@sha256:7c61056e61ac89e852de05f3dc6fa51a6dd2181797bceed46aa725dd7cb2cd3b AS debian
 
