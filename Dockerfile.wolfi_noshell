@@ -1,4 +1,5 @@
 # syntax=docker/dockerfile:1
+# checkov:skip=CKV_DOCKER_2:Healthcheck géré nativement par les probes HTTP (liveness/readiness) de Kubernetes / Cloud Run
 
 FROM python-insecure-app:wolfi AS wolfi-noshell
 USER root

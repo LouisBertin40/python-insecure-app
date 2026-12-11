@@ -1,4 +1,6 @@
 # syntax=docker/dockerfile:1
+# checkov:skip=CKV_DOCKER_2:Healthcheck géré nativement par les probes HTTP (liveness/readiness) de Kubernetes / Cloud Run
+# checkov:skip=CKV_DOCKER_3:Image durcie Docker Hardened Image (DHI) s'exécutant en non-root par défaut — l'instruction USER n'est pas visible par l'analyse statique
 
 ARG VIRTUAL_ENV=/opt/venv
 ARG WORKDIR=/home
